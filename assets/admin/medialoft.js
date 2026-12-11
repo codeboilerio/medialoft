@@ -251,6 +251,7 @@
 		this.root = root;
 		this.opts = opts || {};
 		this.context = this.opts.context || 'attachment';
+		this.isMedia = 'attachment' === this.context;
 		this.store = store( this.context );
 		this.current = undefined === this.opts.current ? null : this.opts.current;
 		this.uid = 'medialoft-' + ++treeCount;
@@ -303,7 +304,7 @@
 		this.root.appendChild( this.list );
 		this.root.appendChild( this.msg );
 		if ( cfg.canManage ) {
-			this.root.appendChild( el( 'p', { className: 'medialoft-tree__hint', text: __( 'Drag files onto a folder to move them.', 'medialoft' ) } ) );
+			this.root.appendChild( el( 'p', { className: 'medialoft-tree__hint', text: this.isMedia ? __( 'Drag files onto a folder to move them.', 'medialoft' ) : __( 'Drag items onto a folder to move them.', 'medialoft' ) } ) );
 		}
 
 		ext.header.forEach( function ( fn ) {
@@ -372,7 +373,7 @@
 		list.innerHTML = '';
 		var t = this.store.totals;
 
-		list.appendChild( this.special( 'all', null, __( 'All files', 'medialoft' ), t.all ) );
+		list.appendChild( this.special( 'all', null, this.isMedia ? __( 'All files', 'medialoft' ) : __( 'All items', 'medialoft' ), t.all ) );
 		list.appendChild( this.special( 'none', NONE, __( 'Uncategorised', 'medialoft' ), t.none ) );
 
 		var walk = function ( parent, depth ) {
@@ -439,6 +440,10 @@
 		}
 	};
 
+	Tree.prototype.countLabel = function ( n ) {
+		return this.isMedia ? sprintf( _n( '%d file', '%d files', n, 'medialoft' ), n ) : sprintf( _n( '%d item', '%d items', n, 'medialoft' ), n );
+	};
+
 	Tree.prototype.keyOf = function ( id ) {
 		return null === id ? 'all' : String( id );
 	};
@@ -459,7 +464,7 @@
 		} );
 		var label_ = el( 'span', { className: 'medialoft-row__name', text: label } );
 		var c = el( 'span', { className: 'medialoft-row__count', text: String( count ) } );
-		c.setAttribute( 'aria-label', sprintf( _n( '%d file', '%d files', count, 'medialoft' ), count ) );
+		c.setAttribute( 'aria-label', this.countLabel( count ) );
 		li.appendChild( el( 'div', { className: 'medialoft-row__toggle-space', 'aria-hidden': 'true' } ) );
 		li.appendChild( icon( 'all' === kind ? 'all' : 'none' ) );
 		li.appendChild( label_ );
@@ -497,7 +502,7 @@
 		li.appendChild( icon( 'folder', f.color || null ) );
 		li.appendChild( el( 'span', { className: 'medialoft-row__name', text: f.name, title: f.name } ) );
 		var count = el( 'span', { className: 'medialoft-row__count', text: String( f.count ) } );
-		count.setAttribute( 'aria-label', sprintf( _n( '%d file', '%d files', f.count, 'medialoft' ), f.count ) );
+		count.setAttribute( 'aria-label', this.countLabel( f.count ) );
 		li.appendChild( count );
 		var more = el( 'button', { type: 'button', className: 'medialoft-row__more', tabindex: '-1', 'aria-haspopup': 'menu', 'aria-label': sprintf( __( 'Actions for %s', 'medialoft' ), f.name ) }, [ icon( 'more' ) ] );
 		more.addEventListener( 'click', function ( e ) {
@@ -826,7 +831,9 @@
 
 	Tree.prototype.confirmDelete = function ( f ) {
 		var self = this;
-		var text = sprintf( __( 'Delete the folder "%s"? Its files stay in the library and move to Uncategorised. Its subfolders move up one level.', 'medialoft' ), f.name );
+		var text = this.isMedia
+			? sprintf( __( 'Delete the folder "%s"? Its files stay in the library and move to Uncategorised. Its subfolders move up one level.', 'medialoft' ), f.name )
+			: sprintf( __( 'Delete the folder "%s"? Its items are not deleted: they move to Uncategorised. Its subfolders move up one level.', 'medialoft' ), f.name );
 		// eslint-disable-next-line no-alert
 		if ( ! window.confirm( text ) ) {
 			return;
@@ -887,10 +894,14 @@
 					.move( p.ids, target )
 					.then( function ( r ) {
 						var name = target ? ( self.store.get( target ) || {} ).name : __( 'Uncategorised', 'medialoft' );
-						var text = sprintf( _n( '%1$d file moved to %2$s.', '%1$d files moved to %2$s.', r.moved, 'medialoft' ), r.moved, name );
+						var text = self.isMedia
+							? sprintf( _n( '%1$d file moved to %2$s.', '%1$d files moved to %2$s.', r.moved, 'medialoft' ), r.moved, name )
+							: sprintf( _n( '%1$d item moved to %2$s.', '%1$d items moved to %2$s.', r.moved, 'medialoft' ), r.moved, name );
 						var skipped = p.ids.length - r.moved;
 						if ( skipped > 0 ) {
-							text += ' ' + sprintf( _n( '%d file was not moved: you can only move files you are allowed to edit.', '%d files were not moved: you can only move files you are allowed to edit.', skipped, 'medialoft' ), skipped );
+							text += ' ' + ( self.isMedia
+								? sprintf( _n( '%d file was not moved: you can only move files you are allowed to edit.', '%d files were not moved: you can only move files you are allowed to edit.', skipped, 'medialoft' ), skipped )
+								: sprintf( _n( '%d item was not moved: you can only move items you are allowed to edit.', '%d items were not moved: you can only move items you are allowed to edit.', skipped, 'medialoft' ), skipped ) );
 						}
 						self.say( text );
 					} )
