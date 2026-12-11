@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<ruleset name="Medialoft">
+	<description>WordPress coding standards for Medialoft.</description>
+	<file>.</file>
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/tests/*</exclude-pattern>
+	<exclude-pattern>/art/*</exclude-pattern>
+	<exclude-pattern>/assets/*</exclude-pattern>
+	<arg name="extensions" value="php"/>
+	<arg value="sp"/>
+	<config name="testVersion" value="7.4-"/>
+	<config name="minimum_wp_version" value="6.5"/>
+	<rule ref="WordPress"/>
+	<rule ref="PHPCompatibilityWP"/>
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array" value="medialoft"/>
+		</properties>
+	</rule>
+	<!-- Hook callbacks must accept the arguments WordPress passes, used or not. -->
+	<rule ref="Generic.CodeAnalysis.UnusedFunctionParameter">
+		<severity>0</severity>
+	</rule>
+	<rule ref="WordPress.Files.FileName.InvalidClassFileName">
+		<exclude-pattern>/includes/*</exclude-pattern>
+	</rule>
+</ruleset>
