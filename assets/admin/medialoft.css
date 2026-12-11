@@ -114,8 +114,9 @@
 	border-bottom: 1px solid var(--medialoft-line);
 }
 
-.medialoft-row__toggle,
-.medialoft-row__toggle-space {
+.medialoft-tree .medialoft-row__toggle,
+.medialoft-tree .medialoft-row__toggle-space {
+	position: static;
 	flex: none;
 	display: inline-flex;
 	align-items: center;
@@ -200,8 +201,8 @@
 	display: inline-flex;
 }
 
-.medialoft-row:hover .medialoft-row__count,
-.medialoft-row.is-current .medialoft-row__count {
+.medialoft-row:not(.medialoft-row--all):not(.medialoft-row--none):hover .medialoft-row__count,
+.medialoft-row:not(.medialoft-row--all):not(.medialoft-row--none):focus-within .medialoft-row__count {
 	display: none;
 }
 
@@ -251,8 +252,8 @@
 }
 
 .medialoft-menu {
-	position: absolute;
-	z-index: 200;
+	position: fixed;
+	z-index: 170000; /* above the media window (160000) */
 	min-width: 168px;
 	padding: 4px;
 	border: 1px solid var(--medialoft-line);
@@ -319,8 +320,8 @@
 }
 
 .media-modal .attachments-browser.medialoft-has-tree .media-toolbar,
-.media-modal .attachments-browser.medialoft-has-tree .attachments-wrapper,
-.media-modal .attachments-browser.medialoft-has-tree > .attachments,
+.media-modal .attachments-browser.medialoft-has-tree.has-load-more .attachments-wrapper,
+.media-modal .attachments-browser.medialoft-has-tree:not(.has-load-more) .attachments,
 .media-modal .attachments-browser.medialoft-has-tree .uploader-inline {
 	left: 221px;
 }
@@ -331,8 +332,8 @@
 	}
 
 	.media-modal .attachments-browser.medialoft-has-tree .media-toolbar,
-	.media-modal .attachments-browser.medialoft-has-tree .attachments-wrapper,
-	.media-modal .attachments-browser.medialoft-has-tree > .attachments,
+	.media-modal .attachments-browser.medialoft-has-tree.has-load-more .attachments-wrapper,
+	.media-modal .attachments-browser.medialoft-has-tree:not(.has-load-more) .attachments,
 	.media-modal .attachments-browser.medialoft-has-tree .uploader-inline {
 		left: 181px;
 	}
@@ -344,8 +345,8 @@
 	}
 
 	.media-modal .attachments-browser.medialoft-has-tree .media-toolbar,
-	.media-modal .attachments-browser.medialoft-has-tree .attachments-wrapper,
-	.media-modal .attachments-browser.medialoft-has-tree > .attachments,
+	.media-modal .attachments-browser.medialoft-has-tree.has-load-more .attachments-wrapper,
+	.media-modal .attachments-browser.medialoft-has-tree:not(.has-load-more) .attachments,
 	.media-modal .attachments-browser.medialoft-has-tree .uploader-inline {
 		left: 0;
 	}
@@ -353,33 +354,41 @@
 
 /* ---- Media Library grid view: the tree sits left of the grid. ---- */
 
-.mode-grid .attachments-browser.medialoft-has-tree {
+.media-frame.mode-grid .attachments-browser.medialoft-has-tree {
 	position: relative;
-	padding-left: 252px;
+	min-height: 360px;
 }
 
-.mode-grid .attachments-browser.medialoft-has-tree .medialoft-pane {
+.media-frame.mode-grid .attachments-browser.medialoft-has-tree > :not(.medialoft-pane) {
+	box-sizing: border-box;
+	max-width: calc(100% - 252px);
+	margin-left: 252px;
+}
+
+.media-frame.mode-grid .attachments-browser.medialoft-has-tree .medialoft-pane {
 	position: absolute;
-	top: 0;
+	top: 12px;
 	left: 0;
 	width: 236px;
-	max-height: calc(100vh - 140px);
+	max-height: calc(100vh - 160px);
 	overflow-y: auto;
 	border: 1px solid #c3c4c7;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
 	background: #fff;
 	box-sizing: border-box;
 }
 
 @media screen and (max-width: 782px) {
-	.mode-grid .attachments-browser.medialoft-has-tree {
-		padding-left: 0;
+	.media-frame.mode-grid .attachments-browser.medialoft-has-tree > :not(.medialoft-pane) {
+		max-width: none;
+		margin-left: 0;
 	}
 
-	.mode-grid .attachments-browser.medialoft-has-tree .medialoft-pane {
+	.media-frame.mode-grid .attachments-browser.medialoft-has-tree .medialoft-pane {
 		position: static;
 		width: auto;
 		max-height: 260px;
-		margin-bottom: 12px;
+		margin: 12px 0 0;
 	}
 }
 
@@ -387,6 +396,7 @@
 
 .medialoft-layout {
 	display: flex;
+	clear: both; /* a flex box beside the floated Screen Options / Help tabs would shrink */
 	align-items: flex-start;
 	gap: 16px;
 }

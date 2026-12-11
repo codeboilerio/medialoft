@@ -288,6 +288,7 @@
 				var parent = self.current > 0 ? self.current : 0;
 				if ( parent ) {
 					self.open[ parent ] = true;
+					self.saveOpen();
 				}
 				self.editing = { parent: parent };
 				self.render();
@@ -380,6 +381,7 @@
 				list.appendChild( self.editorRow( depth, '', function ( name ) {
 					return self.store.create( name, parent ).then( function ( row ) {
 						self.say( sprintf( __( 'Folder "%s" created.', 'medialoft' ), row.name ) );
+						return row;
 					} );
 				} ) );
 			}
@@ -392,8 +394,9 @@
 				var open = self.filtering() ? below : !! self.open[ f.id ];
 				if ( self.editing && self.editing.id === f.id ) {
 					list.appendChild( self.editorRow( depth, f.name, function ( name ) {
-						return self.store.update( f.id, { name: name } ).then( function () {
+						return self.store.update( f.id, { name: name } ).then( function ( row ) {
 							self.say( __( 'Folder renamed.', 'medialoft' ) );
+							return row;
 						} );
 					} ) );
 				} else {
@@ -422,9 +425,12 @@
 		target = target || rows[ 0 ];
 		if ( target ) {
 			target.setAttribute( 'tabindex', '0' );
-			if ( hadFocus ) {
+			if ( hadFocus || ( this.refocus && ! this.editing ) ) {
 				target.focus();
 			}
+		}
+		if ( ! this.editing ) {
+			this.refocus = false;
 		}
 		var input = list.querySelector( 'input' );
 		if ( input ) {
@@ -454,7 +460,7 @@
 		var label_ = el( 'span', { className: 'medialoft-row__name', text: label } );
 		var c = el( 'span', { className: 'medialoft-row__count', text: String( count ) } );
 		c.setAttribute( 'aria-label', sprintf( _n( '%d file', '%d files', count, 'medialoft' ), count ) );
-		li.appendChild( el( 'span', { className: 'medialoft-row__toggle-space', 'aria-hidden': 'true' } ) );
+		li.appendChild( el( 'div', { className: 'medialoft-row__toggle-space', 'aria-hidden': 'true' } ) );
 		li.appendChild( icon( 'all' === kind ? 'all' : 'none' ) );
 		li.appendChild( label_ );
 		li.appendChild( c );
@@ -480,7 +486,7 @@
 			draggable: cfg.canManage ? 'true' : null,
 		} );
 		li.style.setProperty( '--medialoft-depth', String( depth - 1 ) );
-		var toggle = el( 'span', { className: 'medialoft-row__toggle' + ( hasKids ? '' : ' is-leaf' ), 'aria-hidden': 'true' }, hasKids ? [ icon( 'chevron' ) ] : [] );
+		var toggle = el( 'div', { className: 'medialoft-row__toggle' + ( hasKids ? '' : ' is-leaf' ), 'aria-hidden': 'true' }, hasKids ? [ icon( 'chevron' ) ] : [] );
 		toggle.addEventListener( 'click', function ( e ) {
 			e.stopPropagation();
 			if ( hasKids ) {
@@ -544,14 +550,19 @@
 			if ( ! keep || '' === name || name === value ) {
 				done = true;
 				self.editing = null;
+				self.refocus = true;
 				self.render();
 				return;
 			}
 			done = true;
 			input.disabled = true;
 			save( name )
-				.then( function () {
+				.then( function ( row ) {
 					self.editing = null;
+					if ( row && row.id ) {
+						self.focusId = String( row.id );
+					}
+					self.refocus = true;
 					self.render();
 				} )
 				.catch( function ( e ) {
@@ -574,7 +585,7 @@
 		input.addEventListener( 'blur', function () {
 			finish( true );
 		} );
-		li.appendChild( el( 'span', { className: 'medialoft-row__toggle-space', 'aria-hidden': 'true' } ) );
+		li.appendChild( el( 'div', { className: 'medialoft-row__toggle-space', 'aria-hidden': 'true' } ) );
 		li.appendChild( icon( 'folder' ) );
 		li.appendChild( input );
 		return li;
@@ -709,6 +720,7 @@
 				label: __( 'New subfolder', 'medialoft' ),
 				run: function () {
 					self.open[ f.id ] = true;
+					self.saveOpen();
 					self.editing = { parent: f.id };
 					self.render();
 				},
@@ -783,12 +795,23 @@
 			e.preventDefault();
 			e.stopPropagation();
 		} );
-		this.root.appendChild( menu );
-		var rootBox = this.root.getBoundingClientRect();
+		// On the page, not in the pane, so a short or scrolling pane never clips it.
+		document.body.appendChild( menu );
 		var a = anchor.getBoundingClientRect();
-		menu.style.top = a.bottom - rootBox.top + this.root.scrollTop + 4 + 'px';
-		menu.style.right = Math.max( 4, rootBox.right - a.right ) + 'px';
+		var h = menu.offsetHeight;
+		var w = menu.offsetWidth;
+		var top = a.bottom + 4;
+		if ( top + h > window.innerHeight - 8 ) {
+			top = Math.max( 8, a.top - h - 4 );
+		}
+		menu.style.top = top + 'px';
+		menu.style.left = Math.max( 8, Math.min( a.right - w, window.innerWidth - w - 8 ) ) + 'px';
 		this.menuEl = menu;
+		this.menuClose = function () {
+			self.closeMenu();
+		};
+		window.addEventListener( 'resize', this.menuClose );
+		this.root.addEventListener( 'scroll', this.menuClose, true );
 		menu.querySelector( 'button' ).focus();
 	};
 
@@ -796,6 +819,8 @@
 		if ( this.menuEl ) {
 			this.menuEl.remove();
 			this.menuEl = null;
+			window.removeEventListener( 'resize', this.menuClose );
+			this.root.removeEventListener( 'scroll', this.menuClose, true );
 		}
 	};
 
@@ -862,7 +887,12 @@
 					.move( p.ids, target )
 					.then( function ( r ) {
 						var name = target ? ( self.store.get( target ) || {} ).name : __( 'Uncategorised', 'medialoft' );
-						self.say( sprintf( _n( '%1$d file moved to %2$s.', '%1$d files moved to %2$s.', r.moved, 'medialoft' ), r.moved, name ) );
+						var text = sprintf( _n( '%1$d file moved to %2$s.', '%1$d files moved to %2$s.', r.moved, 'medialoft' ), r.moved, name );
+						var skipped = p.ids.length - r.moved;
+						if ( skipped > 0 ) {
+							text += ' ' + sprintf( _n( '%d file was not moved: you can only move files you are allowed to edit.', '%d files were not moved: you can only move files you are allowed to edit.', skipped, 'medialoft' ), skipped );
+						}
+						self.say( text );
 					} )
 					.catch( function ( err ) {
 						self.say( errorText( err ) );
@@ -947,7 +977,17 @@
 				}
 				this.$el.addClass( 'medialoft-has-tree' );
 				var pane = el( 'div', { className: 'medialoft-pane' } );
+				this.medialoftPane = pane;
 				this.el.insertBefore( pane, this.el.firstChild );
+				// Backbone subviews re-render by replacing this element's children: put the pane back each time.
+				if ( window.MutationObserver ) {
+					this.medialoftObserver = new window.MutationObserver( function () {
+						if ( pane.parentNode !== self.el ) {
+							self.el.insertBefore( pane, self.el.firstChild );
+						}
+					} );
+					this.medialoftObserver.observe( this.el, { childList: true } );
+				}
 				this.medialoftTree = new Tree( pane, {
 					context: 'attachment',
 					current: start,
@@ -980,6 +1020,9 @@
 				};
 				movedListeners.push( refresh );
 				this.on( 'remove', function () {
+					if ( self.medialoftObserver ) {
+						self.medialoftObserver.disconnect();
+					}
 					var i = movedListeners.indexOf( refresh );
 					if ( i > -1 ) {
 						movedListeners.splice( i, 1 );
@@ -994,6 +1037,15 @@
 		if ( window.wp.Uploader && window.wp.Uploader.queue ) {
 			window.wp.Uploader.queue.on( 'reset', function () {
 				store( 'attachment' ).load();
+			} );
+		}
+
+		// Counts change when the Folder field in the details panel is saved.
+		if ( window.jQuery ) {
+			window.jQuery( document ).ajaxComplete( function ( event, xhr, settings ) {
+				if ( settings && 'string' === typeof settings.data && -1 !== settings.data.indexOf( 'action=save-attachment-compat' ) && -1 !== settings.data.indexOf( 'medialoft_folder_id' ) ) {
+					store( 'attachment' ).load();
+				}
 			} );
 		}
 	}

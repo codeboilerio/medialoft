@@ -34,7 +34,7 @@ Folders are labels, not directories. **Your files never move on disk and their a
 **Everywhere you pick media**
 
 * Media Library grid view and list view
-* The media window in the block editor, the classic editor, widgets and the Customizer
+* The media window in the block editor, the Site Editor and the classic editor
 * Keyboard: arrow keys move through the tree, Enter opens a folder, F2 renames, Delete deletes
 
 **Medialoft Pro**

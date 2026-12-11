@@ -112,15 +112,15 @@ class Media {
 			return $fields;
 		}
 		$current = Folders::folder_of( $post->ID );
-		$name    = 'attachments[' . (int) $post->ID . '][medialoft_folder]';
-		$html    = '<select name="' . esc_attr( $name ) . '" id="' . esc_attr( 'attachments-' . $post->ID . '-medialoft_folder' ) . '">';
+		$name    = 'attachments[' . (int) $post->ID . '][medialoft_folder_id]';
+		$html    = '<select name="' . esc_attr( $name ) . '" id="' . esc_attr( 'attachments-' . $post->ID . '-medialoft_folder_id' ) . '">';
 		$html   .= '<option value="0">' . esc_html__( 'Uncategorised', 'medialoft' ) . '</option>';
 		foreach ( Folders::options( 'attachment' ) as $id => $label ) {
 			$html .= '<option value="' . (int) $id . '"' . selected( $current, $id, false ) . '>' . esc_html( $label ) . '</option>';
 		}
 		$html .= '</select>';
 
-		$fields['medialoft_folder'] = array(
+		$fields['medialoft_folder_id'] = array(
 			'label' => __( 'Folder', 'medialoft' ),
 			'input' => 'html',
 			'html'  => $html,
@@ -129,15 +129,17 @@ class Media {
 	}
 
 	/**
-	 * Save the details field. Core checks the nonce and edit_post before calling this filter.
+	 * Save the details field. The key is not the taxonomy name on purpose: core
+	 * would treat a field named after an attachment taxonomy as term names.
+	 * Core checks the nonce and edit_post before calling this filter.
 	 *
 	 * @param array $post       Post data.
 	 * @param array $attachment Submitted fields.
 	 * @return array
 	 */
 	public static function save_field( $post, $attachment ) {
-		if ( isset( $attachment['medialoft_folder'] ) && current_user_can( 'edit_post', $post['ID'] ) ) {
-			$folder = absint( $attachment['medialoft_folder'] );
+		if ( isset( $attachment['medialoft_folder_id'] ) && current_user_can( 'edit_post', $post['ID'] ) ) {
+			$folder = absint( $attachment['medialoft_folder_id'] );
 			if ( Folders::folder_of( $post['ID'] ) !== $folder ) {
 				Folders::assign( array( (int) $post['ID'] ), $folder, 'attachment' );
 			}

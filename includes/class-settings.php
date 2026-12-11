@@ -151,7 +151,6 @@ class Settings {
 		$folders = count( Folders::all( 'attachment' ) );
 
 		echo '<div class="wrap medialoft-settings"><h1 class="screen-reader-text">' . esc_html__( 'Medialoft', 'medialoft' ) . '</h1>';
-		settings_errors();
 		echo '<div class="cb" data-theme="light"><div class="cb-content cb-content--narrow">';
 
 		echo '<header class="medialoft-settings__head"><h2 class="cb-h2">' . esc_html__( 'Medialoft', 'medialoft' ) . '</h2>';
