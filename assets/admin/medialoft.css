@@ -370,10 +370,10 @@
 	margin-left: 252px;
 }
 
+/* Floated, not absolute: the browser (overflow: hidden) then grows to the tree's height when a folder holds few files. */
 .media-frame.mode-grid .attachments-browser.medialoft-has-tree .medialoft-pane {
-	position: absolute;
-	top: 12px;
-	left: 0;
+	float: left;
+	margin-top: 12px;
 	width: 236px;
 	max-height: calc(100vh - 160px);
 	overflow-y: auto;
@@ -390,7 +390,7 @@
 	}
 
 	.media-frame.mode-grid .attachments-browser.medialoft-has-tree .medialoft-pane {
-		position: static;
+		float: none;
 		width: auto;
 		max-height: 260px;
 		margin: 12px 0 0;
