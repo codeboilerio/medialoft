@@ -85,7 +85,7 @@ Yes. The folder tree shows in the media window of the Image, Gallery, Cover, Med
 2. Dragging files onto a folder.
 3. The folder tree in the block editor's media window.
 4. The list view: bulk "Move to folder" and the tree.
-5. Folder actions: new subfolder, rename, move, delete.
+5. Folder actions: new subfolder, rename and delete (drag a folder to move it).
 6. Settings → Medialoft.
 
 == Changelog ==
