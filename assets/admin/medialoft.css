@@ -438,3 +438,8 @@
 	border-radius: var(--cb-r-ctl);
 	border-color: var(--cb-field-bd);
 }
+
+/* While a file or folder is dragged onto the tree, core's "Drop files to upload" window stays hidden. */
+body.medialoft-dragging .uploader-window {
+	display: none !important;
+}

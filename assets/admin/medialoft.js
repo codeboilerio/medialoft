@@ -571,6 +571,7 @@
 		if ( cfg.canManage ) {
 			li.addEventListener( 'dragstart', function ( e ) {
 				dragPayload = { type: 'folder', id: f.id, context: self.context };
+				document.body.classList.add( 'medialoft-dragging' );
 				e.dataTransfer.effectAllowed = 'move';
 				e.dataTransfer.setData( DRAG_FOLDER, String( f.id ) );
 				e.dataTransfer.setData( 'text/plain', f.name );
@@ -941,6 +942,7 @@
 			e.preventDefault();
 			var p = dragPayload;
 			dragPayload = null;
+			document.body.classList.remove( 'medialoft-dragging' );
 			if ( 'items' === p.type ) {
 				var target = NONE === id ? 0 : id;
 				self.store
@@ -990,6 +992,8 @@
 			return;
 		}
 		dragPayload = { type: 'items', ids: ids, context: context };
+		// Core's "Drop files to upload" window reacts to every drag; ours carry no files.
+		document.body.classList.add( 'medialoft-dragging' );
 		e.dataTransfer.effectAllowed = 'move';
 		e.dataTransfer.setData( DRAG_ITEMS, JSON.stringify( ids ) );
 		e.dataTransfer.setData( 'text/plain', ids.join( ',' ) );
@@ -1000,6 +1004,7 @@
 
 	document.addEventListener( 'dragend', function () {
 		dragPayload = null;
+		document.body.classList.remove( 'medialoft-dragging' );
 		Array.prototype.forEach.call( document.querySelectorAll( '.medialoft-row.is-drop' ), function ( r ) {
 			r.classList.remove( 'is-drop' );
 		} );
