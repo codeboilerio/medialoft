@@ -67,3 +67,71 @@ jobs:
       - uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         with:
           build-dir: './dist/medialoft'
+
+  clean-install:
+    name: Clean install of the built zip
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wp
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: wp-cli
+          extensions: mysqli, gd
+      - name: Build the zip exactly as it ships
+        run: git archive --format=zip --prefix=medialoft/ -o "$RUNNER_TEMP/medialoft.zip" HEAD
+      - name: Fresh WordPress (no local copy of the plugin)
+        run: |
+          mkdir "$RUNNER_TEMP/site" && cd "$RUNNER_TEMP/site"
+          wp core download --quiet
+          wp config create --dbname=wp --dbuser=root --dbpass=root --dbhost=127.0.0.1 --quiet
+          wp core install --url=http://127.0.0.1:8080 --title="CI Site" --admin_user=ci --admin_password=ci-only --admin_email=ci@example.invalid --skip-email --quiet
+      - name: Install and activate the built zip
+        working-directory: ${{ runner.temp }}/site
+        run: |
+          wp plugin install "$RUNNER_TEMP/medialoft.zip" --activate
+          wp plugin is-active medialoft
+          test ! -e wp-content/plugins/medialoft/tests
+          test ! -e wp-content/plugins/medialoft/art
+          wp eval 'if ( ! taxonomy_exists( "medialoft_folder" ) ) { exit( 1 ); } echo "taxonomy registered\n";'
+          wp term create medialoft_folder "CI folder" --porcelain > folder.id
+          php -r '$i=imagecreatetruecolor(40,40); imagepng($i,"ci.png");'
+          wp media import ci.png --porcelain > media.id
+          wp eval '$n = Medialoft\Folders::assign( array( (int) file_get_contents( "media.id" ) ), (int) file_get_contents( "folder.id" ), "attachment" ); if ( is_wp_error( $n ) ) { exit( 2 ); } echo "file put in folder\n";'
+      - name: The media library loads with the folder tree
+        working-directory: ${{ runner.temp }}/site
+        run: |
+          php -S 127.0.0.1:8080 > server.log 2>&1 &
+          sleep 2
+          curl -sf -c jar -b jar -o /dev/null http://127.0.0.1:8080/wp-login.php
+          curl -sf -c jar -b jar -o /dev/null --data-urlencode log=ci --data-urlencode pwd=ci-only --data-urlencode wp-submit=Log\ In --data-urlencode redirect_to=http://127.0.0.1:8080/wp-admin/ --data-urlencode testcookie=1 http://127.0.0.1:8080/wp-login.php
+          for u in "upload.php?mode=list" "upload.php?mode=grid" "options-general.php?page=medialoft"; do
+            curl -sf -c jar -b jar "http://127.0.0.1:8080/wp-admin/$u" -o page.html
+            grep -q 'medialoft' page.html || { echo "no Medialoft on $u"; exit 1; }
+            if grep -qiE 'fatal error|warning:|notice:' page.html; then echo "PHP errors on $u"; exit 1; fi
+          done
+          grep -q 'codeboiler-ui.css' page.html
+          if grep -qiE 'fatal error|php warning' server.log; then echo "PHP errors in log"; exit 1; fi
+          echo "media library and settings load, no PHP errors"
+      - name: Deactivate and uninstall cleanly
+        working-directory: ${{ runner.temp }}/site
+        run: |
+          wp option update medialoft_settings '{"modal":1,"upload_current":1,"delete_data":1}' --format=json
+          wp plugin deactivate medialoft
+          wp plugin uninstall medialoft
+          test -z "$(wp option get medialoft_settings 2>/dev/null)"
+          test "$(wp db query "SELECT COUNT(*) FROM $(wp db prefix)term_taxonomy WHERE taxonomy='medialoft_folder'" --skip-column-names)" = "0"
+          test -n "$(wp post get "$(cat media.id)" --field=ID)"
+          echo "uninstalled; folders gone, the file stays"
