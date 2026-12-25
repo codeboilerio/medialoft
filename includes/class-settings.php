@@ -116,9 +116,6 @@ class Settings {
 	 */
 	public static function links( $links ) {
 		array_unshift( $links, '<a href="' . esc_url( admin_url( 'options-general.php?page=' . self::PAGE ) ) . '">' . esc_html__( 'Settings', 'medialoft' ) . '</a>' );
-		if ( ! defined( 'MEDIALOFT_PRO_VERSION' ) ) {
-			$links[] = '<a href="https://codeboiler.io/wordpress/medialoft/" target="_blank" rel="noopener">' . esc_html__( 'Medialoft Pro', 'medialoft' ) . '</a>';
-		}
 		return $links;
 	}
 
@@ -185,8 +182,7 @@ class Settings {
 
 		if ( ! defined( 'MEDIALOFT_PRO_VERSION' ) ) {
 			echo '<aside class="cb-card cb-card--sunken medialoft-pro"><h3 class="cb-h3">' . esc_html__( 'Medialoft Pro', 'medialoft' ) . '</h3>';
-			echo '<p class="cb-sm cb-muted">' . esc_html__( 'Folders for posts, pages, products and other content types, folders per user, folder colours, sorting and search, import from other folder plugins, and download a folder as a zip.', 'medialoft' ) . '</p>';
-			echo '<p><a class="cb-btn cb-btn--ghost cb-btn--sm" href="https://codeboiler.io/wordpress/medialoft/" target="_blank" rel="noopener">' . esc_html__( 'See Medialoft Pro', 'medialoft' ) . '</a></p></aside>';
+			echo '<p class="cb-sm cb-muted">' . esc_html__( 'A separate add-on is planned, with folders for posts, pages, products and other content types, folders per user, folder colours, sorting and search, import from other folder plugins, and download a folder as a zip. Everything here stays free.', 'medialoft' ) . '</p></aside>';
 		}
 		echo '<p class="cb-sm cb-muted">' . esc_html__( 'Help:', 'medialoft' ) . ' <a href="mailto:support@codeboiler.io">support@codeboiler.io</a></p>';
 		echo '</div></div></div>';

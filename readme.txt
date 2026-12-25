@@ -39,7 +39,7 @@ Folders are labels, not directories. **Your files never move on disk and their a
 
 **Medialoft Pro**
 
-[Medialoft Pro](https://codeboiler.io/wordpress/medialoft/) is a separate add-on with folders for posts, pages, products and other content types, folders per user, folder colours, sorting and search, import from other folder plugins, and download a folder as a zip. Everything above stays free.
+Medialoft Pro, a separate add-on, is planned, with folders for posts, pages, products and other content types, folders per user, folder colours, sorting and search, import from other folder plugins, and download a folder as a zip. Everything above stays free.
 
 == Installation ==
 

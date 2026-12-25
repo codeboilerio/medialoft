@@ -12,8 +12,8 @@ turn Medialoft off at any time without breaking a link.
 
 > **Status:** in development. Not released yet.
 
-The free plugin is complete on its own and will be published on wordpress.org. Medialoft Pro is a separate add-on
-sold on [codeboiler.io](https://codeboiler.io).
+The free plugin is complete on its own and will be published on wordpress.org. Medialoft Pro is planned as a
+separate add-on.
 
 ## Requirements
 

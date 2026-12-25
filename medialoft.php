@@ -1,7 +1,6 @@
 <?php
 /**
  * Plugin Name:       Medialoft – Media Library Folders
- * Plugin URI:        https://codeboiler.io/wordpress/medialoft/
  * Description:       Folders for the media library: a folder tree in the Media Library and the block editor's media window, nested folders, drag and drop, bulk move and counts. Files never move on disk and URLs never change.
  * Version:           0.1.0
  * Requires at least: 6.5
