@@ -1,5 +1,5 @@
 === Medialoft – Media Library Folders ===
-Contributors: codeboiler
+Contributors: codeboilerio
 Tags: media library, folders, media folders, file manager, organize media
 Requires at least: 6.5
 Tested up to: 7.2
