@@ -1,30 +1,39 @@
-# Medialoft: brand sheet
+# Medialoft: brand sheet (2026-12-25)
 
-A Codeboiler plugin for WordPress. Everything here is drawn by `art/src/make_art.py` (headless Chrome, Inter).
+A Codeboiler plugin for WordPress. Replaces the retired 2026-12-11 set (nested folders, Inter).
 
 ## The mark
-Two nested folders: an indigo parent folder behind, a white folder in front holding a photo (teal sun, indigo and
-navy hills). Media, filed in folders. On light grounds the front folder is navy. Flat, no text, readable at 32 px.
+A picture leaning under a pitched roof: media kept safe up in the loft. Architectural line: one heavy 45° roof
+stroke, a framed picture tilted 8° (stored, not hung) and a floor line it rests on. No folder, no text. The same
+mark is used for Medialoft Pro.
 
-| File | Use |
-|---|---|
-| `icon.png` (512) | GitHub, codeboiler.io, Pro add-on |
-| `icon-256x256.png`, `icon-128x128.png` | wordpress.org `assets/` icons |
-| `banner-1544x500.png`, `banner-772x250.png` | wordpress.org `assets/` plugin header |
-| `icon-dark.png` / `icon-light.png` | 512 variants for dark and light web sections |
-| `banner-light.png` / `banner-dark.png` | README header, 1200x300 |
-| `social-preview.png` | GitHub social preview, 1280x640 |
-| `src/icon.svg`, `src/mark-on-*.svg` | Vector mark |
+- Master: `src/logo.svg` (navy on transparent, 256 box). Icon tiles: `src/icon-tile.svg` (sky), `src/icon-tile-dark.svg` (navy).
+- Reads at 32 px on light and dark (checked at 32 px).
+- Strokes are kept as strokes on purpose (stroke-based architectural line); expand them to outlines before any
+  print or cutting use.
 
 ## Colours
-| Role | Hex |
-|---|---|
-| Tile (navy) | `#16215C` |
-| Indigo (Codeboiler) | `#5B5BE9` |
-| Teal (Codeboiler) | `#27B9CD` |
-| Photo ground | `#C9CEE6` |
-| Light ground / dark ground | `#F4F6FC` / `#0C1238` |
-| Ink / muted on light / muted on dark | `#0E1433` / `#454C6B` / `#AEB5D6` |
+| Role | Hex | Use |
+|---|---|---|
+| Sky (ground) | `#9AD8FF` | icon tile, banners, social preview |
+| Deep navy (ink) | `#062A4D` | mark, type, floor line; ground of the dark variants |
+| White | `#FFFFFF` | inside the picture only |
 
-No brown, tan, orange or red. No gradients or shadows on the mark. No WordPress logo anywhere (trademark).
-Credit line: "by Codeboiler"; never the founder's name.
+No gradients, glows or shadows. No brown or warm fills.
+
+## Type
+Outfit (SIL Open Font License), Bold for the name, Regular for the one line. Embedded into the banner SVGs at build.
+
+## Files
+| File | Use |
+|---|---|
+| `icon.png` (512), `icon-light.png`, `icon-dark.png` | GitHub, codeboiler.io, Pro add-on |
+| `icon-256x256.png`, `icon-128x128.png` | wordpress.org `assets/` icons (copies in `../../submission/assets/`) |
+| `banner-1544x500.png`, `banner-772x250.png` | wordpress.org banners; the 772 one is composed on its own (no sentence, larger name) |
+| `banner-light.png`, `banner-dark.png` (1280×320) | README header |
+| `social-preview.png` (1280×640) | GitHub social preview (upload waits for a codeboiler-bot sign-in) |
+
+Rebuild: `python3 src/build_art.py src/fonts <out>`, then screenshot each
+SVG with headless Chrome at its own size. Icons: screenshot `src/icon-tile*.svg` at 512/256/128.
+
+Maker credit: "Codeboiler" small, bottom left, on the README banners and the social preview only.
