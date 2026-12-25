@@ -202,7 +202,7 @@ class Settings {
 		self::toggle( 'upload_current', __( 'Upload into the open folder', 'medialoft' ), __( 'Files you upload while a folder is open go into that folder.', 'medialoft' ) );
 		echo '</div></section>';
 
-		echo '<section class="cb-form-sec cb-form-sec--danger" aria-labelledby="medialoft-delete-h"><div class="cb-form-sec__head"><h2 class="cb-h3" id="medialoft-delete-h">' . esc_html__( 'When you delete the plugin', 'medialoft' ) . '</h2><p>' . esc_html__( 'Your files are never touched either way.', 'medialoft' ) . '</p></div><div class="cb-form-sec__body cb-stack">';
+		echo '<section class="cb-form-sec" aria-labelledby="medialoft-delete-h"><div class="cb-form-sec__head"><h2 class="cb-h3" id="medialoft-delete-h">' . esc_html__( 'When you delete the plugin', 'medialoft' ) . '</h2><p>' . esc_html__( 'Your files are never touched either way.', 'medialoft' ) . '</p></div><div class="cb-form-sec__body cb-stack">';
 		self::toggle( 'delete_data', __( 'Delete folders and settings', 'medialoft' ), __( 'Off: folders stay, so they come back if you install Medialoft again.', 'medialoft' ) );
 		echo '</div></section>';
 
