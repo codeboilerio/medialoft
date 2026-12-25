@@ -33,7 +33,8 @@ Outfit (SIL Open Font License), Bold for the name, Regular for the one line. Emb
 | `banner-light.png`, `banner-dark.png` (1280×320) | README header |
 | `social-preview.png` (1280×640) | GitHub social preview (upload waits for a codeboiler-bot sign-in) |
 
-Rebuild: `python3 src/build_art.py src/fonts <out>`, then screenshot each
-SVG with headless Chrome at its own size. Icons: screenshot `src/icon-tile*.svg` at 512/256/128.
+Rebuild every PNG: `python3 art/src/export.py` (Chrome renders the banners and 512 px icons; the 256/128 icons are
+Pillow downscales of the 512 px icon). Check: `python3 art/src/check_icons.py` (also runs in CI): size, ground-colour
+corners and a centred mark for every icon.
 
 Maker credit: "Codeboiler" small, bottom left, on the README banners and the social preview only.

@@ -14,7 +14,7 @@ def mark(x, floor_y, s, ink, inner):
     return (f'<g transform="translate({x} {floor_y - 222.3*s}) scale({s})">'
             f'<path d="M30 140 L128 42 L226 140" fill="none" stroke="{ink}" stroke-width="22" stroke-miterlimit="10"/>'
             f'<g transform="rotate(-8 128 168)"><rect x="80" y="118" width="96" height="84" rx="5" fill="{inner}" stroke="{ink}" stroke-width="14"/>'
-            f'<path d="M87 195 L118 158 L136 178 L149 165 L169 195 Z" fill="{ink}"/><circle cx="151" cy="142" r="9" fill="{ink}"/></g></g>')
+            f'<path d="M83.65 199 L118 158 L136 178 L149 165 L171.67 199 Z" fill="{ink}"/><circle cx="151" cy="142" r="9" fill="{ink}"/></g></g>')
 
 def canvas(w, h, bg, body):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{FACE}'
