@@ -54,7 +54,9 @@ class Settings {
 	 * @return mixed
 	 */
 	public static function get( $key ) {
-		$all = wp_parse_args( (array) get_option( self::OPTION, array() ), self::defaults() );
+		// A stored empty string would cast to array( '' ); only a real array counts.
+		$raw = get_option( self::OPTION, array() );
+		$all = wp_parse_args( is_array( $raw ) ? $raw : array(), self::defaults() );
 		return isset( $all[ $key ] ) ? $all[ $key ] : null;
 	}
 
@@ -138,6 +140,29 @@ class Settings {
 	}
 
 	/**
+	 * Page header, as on every Codeboiler screen. Medialoft Pro uses it too.
+	 *
+	 * @param string $eyebrow Product name.
+	 * @param string $title   Title.
+	 * @param string $desc    One line.
+	 * @param string $action  Main action (HTML), optional.
+	 */
+	public static function header( $eyebrow, $title, $desc, $action = '' ) {
+		echo '<header class="cb-pagehead medialoft-head"><div><span class="cb-eyebrow">' . esc_html( $eyebrow ) . '</span><h1 class="cb-h1">' . esc_html( $title ) . '</h1><p>' . esc_html( $desc ) . '</p></div>';
+		if ( '' !== $action ) {
+			echo '<div class="cb-row">' . wp_kses_post( $action ) . '</div>';
+		}
+		echo '</header>';
+	}
+
+	/**
+	 * Support line at the foot of our screens.
+	 */
+	public static function support() {
+		echo '<p class="cb-muted medialoft-support">' . esc_html__( 'Questions or a problem?', 'medialoft' ) . ' <a href="mailto:support@codeboiler.io">' . esc_html__( 'Email Codeboiler support', 'medialoft' ) . '</a></p>';
+	}
+
+	/**
 	 * The screen.
 	 */
 	public static function page() {
@@ -147,44 +172,48 @@ class Settings {
 		$totals  = Folders::totals( 'attachment' );
 		$folders = count( Folders::all( 'attachment' ) );
 
-		echo '<div class="wrap medialoft-settings"><h1 class="screen-reader-text">' . esc_html__( 'Medialoft', 'medialoft' ) . '</h1>';
-		echo '<div class="cb" data-theme="light"><div class="cb-content cb-content--narrow">';
+		// WordPress moves admin notices to just after .wp-header-end, above our .cb box.
+		echo '<div class="wrap medialoft-settings"><hr class="wp-header-end">';
+		echo '<div class="cb" data-theme="light"><div class="cb-stack medialoft-page">';
 
-		echo '<header class="medialoft-settings__head"><h2 class="cb-h2">' . esc_html__( 'Medialoft', 'medialoft' ) . '</h2>';
-		echo '<p class="cb-muted">' . esc_html__( 'Folders for your media library. Folders are labels: files never move on disk and their addresses never change.', 'medialoft' ) . '</p></header>';
-
-		echo '<div class="medialoft-stats">';
-		$stats = array(
-			array( $folders, __( 'Folders', 'medialoft' ) ),
-			array( $totals['all'], __( 'Files', 'medialoft' ) ),
-			array( $totals['none'], __( 'Not in a folder', 'medialoft' ) ),
+		self::header(
+			__( 'Medialoft', 'medialoft' ),
+			__( 'Settings', 'medialoft' ),
+			__( 'Folders for your media library. Folders are labels: files never move on disk and their addresses never change.', 'medialoft' ),
+			'<a class="cb-btn cb-btn--secondary" href="' . esc_url( admin_url( 'upload.php' ) ) . '">' . esc_html__( 'Open the Media Library', 'medialoft' ) . '</a>'
 		);
-		foreach ( $stats as $s ) {
-			echo '<div class="cb-card cb-card--flat"><p class="cb-num medialoft-stats__n">' . esc_html( number_format_i18n( $s[0] ) ) . '</p><p class="cb-sm cb-muted">' . esc_html( $s[1] ) . '</p></div>';
+
+		echo '<div class="cb-stats">';
+		$stats = array(
+			array( __( 'Folders', 'medialoft' ), $folders ),
+			array( __( 'Files', 'medialoft' ), $totals['all'] ),
+			array( __( 'Not in a folder', 'medialoft' ), $totals['none'] ),
+		);
+		foreach ( $stats as $st ) {
+			echo '<div class="cb-stat"><span class="cb-stat__label">' . esc_html( $st[0] ) . '</span><span class="cb-stat__value cb-num">' . esc_html( number_format_i18n( (int) $st[1] ) ) . '</span></div>';
 		}
 		echo '</div>';
-		echo '<p><a class="cb-btn cb-btn--secondary" href="' . esc_url( admin_url( 'upload.php' ) ) . '">' . esc_html__( 'Open the Media Library', 'medialoft' ) . '</a></p>';
 
-		echo '<form method="post" action="options.php" class="cb-form">';
+		echo '<form method="post" action="options.php" class="cb-form cb-stack">';
 		settings_fields( 'medialoft' );
 
-		echo '<div class="cb-form-sec"><div class="cb-form-sec__head"><h3 class="cb-h3">' . esc_html__( 'Folder tree', 'medialoft' ) . '</h3><p>' . esc_html__( 'Where folders show and what new uploads do.', 'medialoft' ) . '</p></div><div class="cb-form-sec__body">';
+		echo '<section class="cb-form-sec" aria-labelledby="medialoft-tree-h"><div class="cb-form-sec__head"><h2 class="cb-h3" id="medialoft-tree-h">' . esc_html__( 'Folder tree', 'medialoft' ) . '</h2><p>' . esc_html__( 'Where folders show and what new uploads do.', 'medialoft' ) . '</p></div><div class="cb-form-sec__body cb-stack">';
 		self::toggle( 'modal', __( 'Show folders in the media window', 'medialoft' ), __( 'The window that opens from the block editor, the classic editor and "Set featured image".', 'medialoft' ) );
 		self::toggle( 'upload_current', __( 'Upload into the open folder', 'medialoft' ), __( 'Files you upload while a folder is open go into that folder.', 'medialoft' ) );
-		echo '</div></div>';
+		echo '</div></section>';
 
-		echo '<div class="cb-form-sec cb-form-sec--danger"><div class="cb-form-sec__head"><h3 class="cb-h3">' . esc_html__( 'When you delete the plugin', 'medialoft' ) . '</h3><p>' . esc_html__( 'Your files are never touched either way.', 'medialoft' ) . '</p></div><div class="cb-form-sec__body">';
+		echo '<section class="cb-form-sec cb-form-sec--danger" aria-labelledby="medialoft-delete-h"><div class="cb-form-sec__head"><h2 class="cb-h3" id="medialoft-delete-h">' . esc_html__( 'When you delete the plugin', 'medialoft' ) . '</h2><p>' . esc_html__( 'Your files are never touched either way.', 'medialoft' ) . '</p></div><div class="cb-form-sec__body cb-stack">';
 		self::toggle( 'delete_data', __( 'Delete folders and settings', 'medialoft' ), __( 'Off: folders stay, so they come back if you install Medialoft again.', 'medialoft' ) );
-		echo '</div></div>';
+		echo '</div></section>';
 
-		echo '<div class="medialoft-settings__save"><button type="submit" class="cb-btn">' . esc_html__( 'Save changes', 'medialoft' ) . '</button></div>';
+		echo '<div class="cb-row medialoft-save"><button type="submit" class="cb-btn">' . esc_html__( 'Save changes', 'medialoft' ) . '</button></div>';
 		echo '</form>';
 
 		if ( ! defined( 'MEDIALOFT_PRO_VERSION' ) ) {
-			echo '<aside class="cb-card cb-card--sunken medialoft-pro"><h3 class="cb-h3">' . esc_html__( 'Medialoft Pro', 'medialoft' ) . '</h3>';
+			echo '<aside class="cb-card cb-card--sunken medialoft-pro" aria-labelledby="medialoft-pro-h"><h2 class="cb-h3" id="medialoft-pro-h">' . esc_html__( 'Medialoft Pro', 'medialoft' ) . '</h2>';
 			echo '<p class="cb-sm cb-muted">' . esc_html__( 'A separate add-on is planned, with folders for posts, pages, products and other content types, folders per user, folder colours, sorting and search, import from other folder plugins, and download a folder as a zip. Everything here stays free.', 'medialoft' ) . '</p></aside>';
 		}
-		echo '<p class="cb-sm cb-muted">' . esc_html__( 'Help:', 'medialoft' ) . ' <a href="mailto:support@codeboiler.io">support@codeboiler.io</a></p>';
+		self::support();
 		echo '</div></div></div>';
 	}
 }

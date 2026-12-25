@@ -8,7 +8,7 @@
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 $medialoft_settings = get_option( 'medialoft_settings', array() );
-if ( empty( $medialoft_settings['delete_data'] ) ) {
+if ( ! is_array( $medialoft_settings ) || empty( $medialoft_settings['delete_data'] ) ) {
 	return;
 }
 

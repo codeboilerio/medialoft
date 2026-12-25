@@ -53,6 +53,51 @@
 		return e;
 	}
 
+	/**
+	 * Kit confirm dialog (a native <dialog>: focus stays inside, Escape cancels, focus returns where it was).
+	 * Resolves true for the confirm button, false otherwise.
+	 */
+	function confirmDialog( title, text, okLabel, returnTo ) {
+		return new Promise( function ( resolve ) {
+			var back = returnTo || document.activeElement;
+			var hid = 'medialoft-dlg-' + Date.now();
+			var ok = el( 'button', { type: 'button', className: 'cb-btn cb-btn--danger', text: okLabel } );
+			var cancel = el( 'button', { type: 'button', className: 'cb-btn cb-btn--secondary', text: __( 'Cancel', 'medialoft' ) } );
+			var dlg = el( 'dialog', { className: 'cb cb-dialog cb-modal medialoft-dialog', 'data-theme': 'light', 'aria-labelledby': hid }, [
+				el( 'div', { className: 'cb-dialog__box' }, [
+					el( 'div', { className: 'cb-dialog__head' }, [ el( 'h2', { className: 'cb-h2', id: hid, text: title } ) ] ),
+					el( 'div', { className: 'cb-dialog__body' }, [ el( 'p', { text: text } ) ] ),
+					el( 'div', { className: 'cb-dialog__foot' }, [ cancel, ok ] ),
+				] ),
+			] );
+			var answer = false;
+			var done = function () {
+				dlg.remove();
+				if ( back && back.focus && document.body.contains( back ) ) {
+					back.focus();
+				}
+				resolve( answer );
+			};
+			ok.addEventListener( 'click', function () {
+				answer = true;
+				dlg.close();
+			} );
+			cancel.addEventListener( 'click', function () {
+				dlg.close();
+			} );
+			dlg.addEventListener( 'close', done );
+			document.body.appendChild( dlg );
+			if ( dlg.showModal ) {
+				dlg.showModal();
+				cancel.focus();
+			} else {
+				// eslint-disable-next-line no-alert
+				answer = window.confirm( text );
+				done();
+			}
+		} );
+	}
+
 	function icon( name, color ) {
 		var paths = {
 			folder: 'M3 6.5A1.5 1.5 0 0 1 4.5 5h4.4l1.8 2h8.8A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z',
@@ -278,13 +323,14 @@
 
 	Tree.prototype.build = function () {
 		var self = this;
-		this.root.classList.add( 'medialoft-tree' );
+		this.root.classList.add( 'medialoft-tree', 'cb' );
+		this.root.setAttribute( 'data-theme', 'light' );
 		this.root.innerHTML = '';
 
 		var title = el( 'h2', { className: 'medialoft-tree__title', id: this.uid + '-title', text: __( 'Folders', 'medialoft' ) } );
 		var head = el( 'div', { className: 'medialoft-tree__head' }, [ title ] );
 		if ( cfg.canManage ) {
-			this.newBtn = el( 'button', { type: 'button', className: 'button button-small medialoft-tree__new' }, [ icon( 'plus' ), __( 'New folder', 'medialoft' ) ] );
+			this.newBtn = el( 'button', { type: 'button', className: 'cb-btn cb-btn--secondary cb-btn--sm medialoft-tree__new' }, [ icon( 'plus' ), __( 'New folder', 'medialoft' ) ] );
 			this.newBtn.addEventListener( 'click', function () {
 				var parent = self.current > 0 ? self.current : 0;
 				if ( parent ) {
@@ -545,7 +591,7 @@
 		var li = el( 'li', { className: 'medialoft-row medialoft-row--edit', role: 'none' } );
 		li.style.setProperty( '--medialoft-depth', String( depth - 1 ) );
 		var label = value ? __( 'Folder name', 'medialoft' ) : __( 'New folder name', 'medialoft' );
-		var input = el( 'input', { type: 'text', className: 'medialoft-row__input', value: value, maxlength: '120', 'aria-label': label, placeholder: label, autocomplete: 'off', spellcheck: 'false' } );
+		var input = el( 'input', { type: 'text', className: 'cb-input medialoft-row__input', value: value, maxlength: '120', 'aria-label': label, placeholder: label, autocomplete: 'off', spellcheck: 'false' } );
 		var done = false;
 		var finish = function ( keep ) {
 			if ( done ) {
@@ -770,9 +816,9 @@
 		if ( ! items.length ) {
 			return;
 		}
-		var menu = el( 'div', { className: 'medialoft-menu', role: 'menu', 'aria-label': sprintf( __( 'Actions for %s', 'medialoft' ), f.name ) } );
+		var menu = el( 'div', { className: 'cb cb-menu medialoft-menu', 'data-theme': 'light', role: 'menu', 'aria-label': sprintf( __( 'Actions for %s', 'medialoft' ), f.name ) } );
 		items.forEach( function ( it ) {
-			var b = el( 'button', { type: 'button', role: 'menuitem', tabindex: '-1', className: 'medialoft-menu__item' + ( it.danger ? ' is-danger' : '' ), text: it.label } );
+			var b = el( 'button', { type: 'button', role: 'menuitem', tabindex: '-1', className: 'cb-menu__item' + ( it.danger ? ' cb-menu__item--danger' : '' ), text: it.label } );
 			b.addEventListener( 'click', function () {
 				self.closeMenu();
 				it.run();
@@ -834,10 +880,17 @@
 		var text = this.isMedia
 			? sprintf( __( 'Delete the folder "%s"? Its files stay in the library and move to Uncategorised. Its subfolders move up one level.', 'medialoft' ), f.name )
 			: sprintf( __( 'Delete the folder "%s"? Its items are not deleted: they move to Uncategorised. Its subfolders move up one level.', 'medialoft' ), f.name );
-		// eslint-disable-next-line no-alert
-		if ( ! window.confirm( text ) ) {
-			return;
-		}
+		confirmDialog( sprintf( __( 'Delete “%s”?', 'medialoft' ), f.name ), text, __( 'Delete folder', 'medialoft' ), this.rows().filter( function ( r ) {
+			return r.dataset.key === String( f.id );
+		} )[ 0 ] ).then( function ( ok ) {
+			if ( ok ) {
+				self.removeFolder( f );
+			}
+		} );
+	};
+
+	Tree.prototype.removeFolder = function ( f ) {
+		var self = this;
 		var wasCurrent = this.current === f.id;
 		this.store
 			.remove( f.id )
@@ -924,7 +977,7 @@
 	/* --------------------------------------------------- dragging items out */
 
 	function dragGhost( n ) {
-		var g = el( 'div', { className: 'medialoft-ghost', text: sprintf( _n( 'Move %d file', 'Move %d files', n, 'medialoft' ), n ) } );
+		var g = el( 'div', { className: 'cb medialoft-ghost', 'data-theme': 'light', text: sprintf( _n( 'Move %d file', 'Move %d files', n, 'medialoft' ), n ) } );
 		document.body.appendChild( g );
 		setTimeout( function () {
 			g.remove();
@@ -987,7 +1040,7 @@
 					setUploadFolder( start );
 				}
 				this.$el.addClass( 'medialoft-has-tree' );
-				var pane = el( 'div', { className: 'medialoft-pane' } );
+				var pane = el( 'div', { className: 'cb medialoft-pane', 'data-theme': 'light' } );
 				this.medialoftPane = pane;
 				this.el.insertBefore( pane, this.el.firstChild );
 				// Backbone subviews re-render by replacing this element's children: put the pane back each time.
@@ -1100,7 +1153,7 @@
 			return;
 		}
 		var layout = el( 'div', { className: 'medialoft-layout' } );
-		var pane = el( 'div', { className: 'medialoft-pane medialoft-pane--list' } );
+		var pane = el( 'div', { className: 'cb medialoft-pane medialoft-pane--list', 'data-theme': 'light' } );
 		wrap.parentNode.insertBefore( layout, wrap );
 		layout.appendChild( pane );
 		layout.appendChild( wrap );
