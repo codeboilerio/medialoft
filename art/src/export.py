@@ -9,8 +9,11 @@ SUB = ART.parent.parent.parent / "submission" / "assets"
 CHROME = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 def shot(svg, out, w, h):
-    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
-                    f"--window-size={w},{h}", f"--screenshot={out}", svg.as_uri()], check=True, capture_output=True)
+    for attempt in range(3):  # headless Chrome fails now and then; retry before giving up
+        r = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
+                            f"--window-size={w},{h}", f"--screenshot={out}", svg.as_uri()], capture_output=True)
+        if r.returncode == 0: break
+    else: sys.exit(f"Chrome failed on {svg.name}")
     got = Image.open(out).size
     if got != (w, h): sys.exit(f"{out}: got {got}, expected {(w, h)}")
 
