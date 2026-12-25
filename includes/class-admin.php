@@ -103,7 +103,8 @@ class Admin {
 		if ( 'media' === $mode ) {
 			$deps[] = 'media-views';
 		}
-		wp_enqueue_style( 'medialoft', MEDIALOFT_URL . 'assets/admin/medialoft.css', array(), MEDIALOFT_VERSION );
+		wp_enqueue_style( 'codeboiler-ui', MEDIALOFT_URL . 'assets/codeboiler-ui/codeboiler-ui.css', array(), MEDIALOFT_VERSION );
+		wp_enqueue_style( 'medialoft', MEDIALOFT_URL . 'assets/admin/medialoft.css', array( 'codeboiler-ui' ), MEDIALOFT_VERSION );
 		wp_enqueue_script( 'medialoft', MEDIALOFT_URL . 'assets/admin/medialoft.js', $deps, MEDIALOFT_VERSION, true );
 		wp_set_script_translations( 'medialoft', 'medialoft' );
 

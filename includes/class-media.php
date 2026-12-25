@@ -77,7 +77,8 @@ class Media {
 		if ( ! Folders::context( $type ) ) {
 			return;
 		}
-		$tax   = (array) $q->get( 'tax_query' );
+		$tax   = $q->get( 'tax_query' );
+		$tax   = is_array( $tax ) ? $tax : array(); // WP_Query's default is '', which (array) would turn into array( '' ).
 		$tax[] = Folders::tax_query( $folder, $type );
 		$q->set( 'tax_query', $tax );
 	}

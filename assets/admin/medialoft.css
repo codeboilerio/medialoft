@@ -1,14 +1,16 @@
-/* Medialoft folder tree. Uses wp-admin's own colours (the admin colour scheme), so it sits inside core screens. */
+/* Medialoft folder tree, on the Codeboiler UI kit. The tree, its panes, menu and dialog are each a .cb box, so every
+   colour below is a kit token; the layout stays the familiar folder tree beside the library. */
 
 .medialoft-tree {
-	--medialoft-accent: var(--wp-admin-theme-color, #2271b1);
-	--medialoft-accent-soft: #f0f6fc;
-	--medialoft-line: #dcdcde;
-	--medialoft-muted: #50575e;
+	--medialoft-accent: var(--cb-accent);
+	--medialoft-accent-soft: var(--cb-select-soft);
+	--medialoft-line: var(--cb-line);
+	--medialoft-muted: var(--cb-text-2);
 	position: relative;
 	font-size: 13px;
 	line-height: 1.4;
-	color: #1d2327;
+	color: var(--cb-text);
+	background: transparent;
 }
 
 .medialoft-tree__head {
@@ -64,13 +66,13 @@
 	min-height: 32px;
 	margin: 1px 0;
 	padding: 0 6px 0 calc(6px + var(--medialoft-depth, 0) * 16px);
-	border-radius: 4px;
+	border-radius: var(--cb-r-sm);
 	cursor: pointer;
 	user-select: none;
 }
 
 .medialoft-row:hover {
-	background: #f6f7f7;
+	background: var(--cb-hover);
 }
 
 .medialoft-row:focus {
@@ -89,11 +91,11 @@
 
 .medialoft-row.is-drop {
 	background: var(--medialoft-accent);
-	color: #fff;
+	color: var(--cb-on-primary);
 }
 
 .medialoft-row.is-drop .medialoft-row__count {
-	color: #fff;
+	color: var(--cb-on-primary);
 }
 
 .medialoft-row--all,
@@ -148,7 +150,7 @@
 
 .medialoft-i--folder,
 .medialoft-i--all {
-	color: #8c8f94;
+	color: var(--cb-text-3);
 }
 
 .medialoft-row.is-current .medialoft-i--folder,
@@ -158,7 +160,7 @@
 }
 
 .medialoft-row.is-drop .medialoft-i {
-	color: #fff;
+	color: var(--cb-on-primary);
 }
 
 .medialoft-row__name {
@@ -189,7 +191,7 @@
 	margin: 0 -2px 0 0;
 	padding: 0;
 	border: 0;
-	border-radius: 3px;
+	border-radius: var(--cb-r-sm);
 	background: transparent;
 	color: inherit;
 	cursor: pointer;
@@ -207,11 +209,11 @@
 }
 
 .medialoft-row__more:hover {
-	background: #f0f0f1;
+	background: var(--cb-hover);
 }
 
 .medialoft-row__more:focus-visible {
-	background: #f0f0f1;
+	background: var(--cb-hover);
 	outline: 2px solid var(--medialoft-accent);
 	outline-offset: -2px;
 }
@@ -255,47 +257,10 @@
 	font-size: 12px;
 }
 
-.medialoft-menu {
+.medialoft-menu.cb-menu {
 	position: fixed;
 	z-index: 170000; /* above the media window (160000) */
-	min-width: 168px;
-	padding: 4px;
-	border: 1px solid var(--medialoft-line);
-	border-radius: 4px;
-	background: #fff;
-	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-}
-
-.medialoft-menu__item {
-	display: block;
-	width: 100%;
-	min-height: 32px;
-	padding: 4px 10px;
-	border: 0;
-	border-radius: 3px;
-	background: none;
-	color: #1d2327;
-	font-size: 13px;
-	text-align: left;
-	cursor: pointer;
-}
-
-.medialoft-menu__item:hover,
-.medialoft-menu__item:focus-visible {
-	background: var(--medialoft-accent-soft);
-	color: var(--medialoft-accent);
-	outline: 2px solid var(--medialoft-accent);
-	outline-offset: -2px;
-}
-
-.medialoft-menu__item.is-danger {
-	color: #b32d2e;
-}
-
-.medialoft-menu__item.is-danger:hover,
-.medialoft-menu__item.is-danger:focus-visible {
-	background: #fcf0f1;
-	color: #b32d2e;
+	min-width: 180px;
 }
 
 .medialoft-ghost {
@@ -303,9 +268,9 @@
 	top: -100px;
 	left: -1000px;
 	padding: 6px 12px;
-	border-radius: 4px;
-	background: #1d2327;
-	color: #fff;
+	border-radius: var(--cb-r-sm);
+	background: var(--cb-navy);
+	color: var(--cb-on-primary);
 	font-size: 13px;
 	font-weight: 600;
 }
@@ -319,8 +284,8 @@
 	left: 0;
 	width: 220px;
 	overflow-y: auto;
-	border-right: 1px solid #dcdcde;
-	background: #fff;
+	border-right: 1px solid var(--cb-line);
+	background: var(--cb-surface);
 	box-sizing: border-box;
 }
 
@@ -377,9 +342,9 @@
 	width: 236px;
 	max-height: calc(100vh - 160px);
 	overflow-y: auto;
-	border: 1px solid #c3c4c7;
-	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
-	background: #fff;
+	border: 1px solid var(--cb-line);
+	box-shadow: var(--cb-card-sh);
+	background: var(--cb-surface);
 	box-sizing: border-box;
 }
 
@@ -392,7 +357,8 @@
 	.media-frame.mode-grid .attachments-browser.medialoft-has-tree .medialoft-pane {
 		float: none;
 		width: auto;
-		max-height: 260px;
+		max-height: min(440px, 60vh);
+		overflow: auto;
 		margin: 12px 0 0;
 	}
 }
@@ -419,8 +385,8 @@
 	max-height: calc(100vh - 60px);
 	margin-top: 10px;
 	overflow-y: auto;
-	border: 1px solid #c3c4c7;
-	background: #fff;
+	border: 1px solid var(--cb-line);
+	background: var(--cb-surface);
 	box-sizing: border-box;
 }
 
@@ -436,7 +402,8 @@
 	.medialoft-pane--list {
 		position: static;
 		width: auto;
-		max-height: 260px;
+		max-height: min(440px, 60vh);
+		overflow: auto;
 		margin: 10px 20px 0 0;
 	}
 }
@@ -460,6 +427,14 @@
 
 .medialoft-row,
 .medialoft-row__more,
-.medialoft-menu__item {
+.medialoft-menu .cb-menu__item {
 	touch-action: manipulation;
+}
+
+/* wp-admin's media-views.css (.media-frame input[type=text], 0,2,1) outranks the kit's .cb .cb-input inside the
+   media library. Restate the kit's own corner and border here, scoped to our tree, until the kit covers it. */
+.media-frame .medialoft-tree.cb input.cb-input,
+.medialoft-tree.cb input.cb-input {
+	border-radius: var(--cb-r-ctl);
+	border-color: var(--cb-field-bd);
 }

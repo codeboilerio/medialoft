@@ -1,62 +1,28 @@
-/* Settings → Medialoft, on top of the Codeboiler UI kit (scoped under .cb). */
+/* Settings → Medialoft (and Medialoft Pro), on top of the Codeboiler UI kit. Layout only: no colours, corners,
+   switches or focus rings here; the kit draws those. */
 
 .medialoft-settings .cb {
 	margin-top: 16px;
 	background: transparent;
 }
 
-.medialoft-settings .cb-content--narrow {
-	display: flex;
-	flex-direction: column;
-	gap: 20px;
-	max-width: 760px;
-	margin: 0;
-	padding: 0;
+.medialoft-page {
+	max-width: 880px;
 }
 
-.medialoft-settings__head p {
-	margin: 6px 0 0;
-}
-
-.medialoft-stats {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 12px;
-}
-
-.medialoft-stats .cb-card {
-	padding: 16px;
-}
-
-.medialoft-stats__n {
-	margin: 0;
-	font-size: 26px;
-	font-weight: 700;
-	line-height: 1.2;
-}
-
-.medialoft-stats .cb-sm {
-	margin: 2px 0 0;
-}
-
-.medialoft-settings .cb-form {
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-}
-
-.medialoft-settings .cb-form-sec__body {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
+.medialoft-save .cb-btn {
+	min-width: 140px;
 }
 
 .medialoft-pro p {
-	margin: 6px 0 0;
+	margin-top: 6px;
 }
 
-@media screen and (max-width: 600px) {
-	.medialoft-stats {
-		grid-template-columns: 1fr;
+@media screen and (max-width: 640px) {
+	.medialoft-head .cb-row,
+	.medialoft-head .cb-btn,
+	.medialoft-save,
+	.medialoft-save .cb-btn {
+		width: 100%;
 	}
 }
