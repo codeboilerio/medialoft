@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Medialoft</title>
+  <rect width="256" height="256" fill="#9AD8FF"/>
+  <g transform="translate(128 128) scale(0.82) translate(-128 -130)">
+  <path d="M30 140 L128 42 L226 140" fill="none" stroke="#062A4D" stroke-width="24" stroke-linejoin="miter" stroke-miterlimit="10"/>
+  <g transform="rotate(-8 128 168)">
+    <rect x="80" y="118" width="96" height="84" rx="5" fill="#FFFFFF" stroke="#062A4D" stroke-width="15"/>
+    <path d="M83.65 199 L118 158 L136 178 L149 165 L171.67 199 Z" fill="#062A4D"/>
+    <circle cx="151" cy="142" r="9" fill="#062A4D"/>
+  </g>
+  <path d="M44 222.3 H212" stroke="#062A4D" stroke-width="15"/>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- B: cross-section of a house: roof, attic floor, a picture in the loft, a ladder up through the hatch -->
+  <path d="M24 128 L128 36 L232 128" fill="none" stroke="#000" stroke-width="18" stroke-linejoin="miter" stroke-linecap="square"/>
+  <path d="M52 128 H204" stroke="#000" stroke-width="14" stroke-linecap="square"/>
+  <rect x="98" y="80" width="60" height="40" fill="none" stroke="#000" stroke-width="10"/>
+  <path d="M104 116 L122 96 L134 108 L142 100 L152 116 Z" fill="#000"/>
+  <path d="M112 136 V224 M144 136 V224 M112 160 H144 M112 192 H144 M112 222 H144" fill="none" stroke="#000" stroke-width="12"/>
+</svg>

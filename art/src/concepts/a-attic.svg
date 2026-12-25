@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- A: steep gable roof; a framed picture leaning under the apex (stored, not hung) -->
+  <path d="M28 150 L128 44 L228 150" fill="none" stroke="#000" stroke-width="22" stroke-linejoin="miter" stroke-miterlimit="10" stroke-linecap="square"/>
+  <g transform="rotate(-6 128 170)">
+    <rect x="80" y="122" width="96" height="84" rx="4" fill="none" stroke="#000" stroke-width="14"/>
+    <path d="M90 196 L120 160 L138 180 L150 168 L168 196 Z" fill="#000"/>
+    <circle cx="152" cy="144" r="8" fill="#000"/>
+  </g>
+  <path d="M40 222 H216" stroke="#000" stroke-width="14" stroke-linecap="square"/>
+</svg>

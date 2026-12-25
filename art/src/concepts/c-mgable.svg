@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- C: an M whose middle rises into a roof peak; a small picture sits in the attic between the stems -->
+  <path d="M44 216 V96 L128 40 L212 96 V216" fill="none" stroke="#000" stroke-width="24" stroke-linejoin="miter" stroke-linecap="square"/>
+  <path d="M44 96 L128 160 L212 96" fill="none" stroke="#000" stroke-width="24" stroke-linejoin="miter"/>
+  <rect x="104" y="86" width="48" height="36" fill="#000"/>
+</svg>

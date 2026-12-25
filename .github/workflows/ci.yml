@@ -50,6 +50,8 @@ jobs:
         run: for f in medialoft.php uninstall.php includes/*.php; do php -l "$f" > /dev/null; done
       - name: JavaScript syntax
         run: for f in assets/admin/medialoft.js; do node --check "$f"; done
+      - name: Icon exports (size, ground-colour corners, centred mark)
+        run: python3 art/src/check_icons.py
 
   plugin-check:
     name: Plugin Check (shipped files)
